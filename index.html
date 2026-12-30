@@ -22,28 +22,44 @@ body{background:var(--ink);color:#fff;font:16px/1.4 -apple-system,system-ui,"Seg
 button,input,select{font:inherit;color:inherit}
 button{border:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--tag);outline-offset:2px}
-#stage{position:fixed;inset:0;overflow:hidden}
+#stage{position:fixed;inset:0 0 calc(-1*var(--gap,0px));overflow:hidden}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #frame{position:absolute;left:6%;right:6%;top:33%;height:clamp(84px,16vh,130px);border-radius:14px;box-shadow:0 0 0 200vmax rgba(0,0,0,.42);outline:3px solid var(--tag);outline-offset:0}
-.lab{position:absolute;background:var(--tag);color:var(--ink);font-weight:750;line-height:1.15;padding:.06em .3em;border-radius:.24em;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
+.lab{text-align:center;position:absolute;background:var(--tag);color:var(--ink);font-weight:750;line-height:1.15;padding:.06em .3em;border-radius:.24em;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
+#live .lab{left:0;top:0;will-change:transform;transition:opacity .15s}
 #out{position:absolute;left:6%;right:6%;top:calc(33% + clamp(84px,16vh,130px) + 18px);text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 #big{font-size:clamp(40px,13vw,60px);font-weight:800;line-height:1.05;letter-spacing:-.02em;color:var(--tag);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #small{font-size:18px;margin-top:4px}
-#bar{position:absolute;top:calc(var(--top) + 10px);left:12px;right:12px;display:flex;justify-content:center}
-#pair{background:rgba(17,17,17,.82);border-radius:16px;padding:8px 18px;min-height:52px;text-align:center}
+#bar{position:absolute;top:calc(var(--top) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}
+.home{background:rgba(17,17,17,.82);border-radius:16px;padding:0 16px;min-height:52px;font-weight:650;white-space:nowrap}
+#pair{flex:1;background:rgba(17,17,17,.82);border-radius:16px;padding:8px 10px;min-height:52px;text-align:center}
 #pair b{display:block;font-size:18px;line-height:1.2}
 #pair span{font-size:13px;opacity:.85}
-.keys{position:absolute;left:0;right:0;bottom:0;padding:18px 24px calc(var(--bot) + 20px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.keys{position:absolute;left:0;right:0;bottom:var(--gap,0px);padding:18px 24px calc(var(--bot) + 20px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.keys::after{content:'';position:absolute;top:100%;left:0;right:0;height:var(--gap,0px);background:rgba(0,0,0,.75)}
 .keys button{background:none;padding:0 4px;white-space:nowrap;min-height:48px;font-weight:600}
 .keys button:first-child{justify-self:start}.keys button:last-child{justify-self:end}
 .keys #snap{background:var(--tag);color:var(--ink);border-radius:32px;padding:0 26px;min-height:60px;font-weight:750;font-size:17px}
 #snap:disabled{opacity:.45}
-#start{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:18px;padding:32px;text-align:center;background:var(--tag);color:var(--ink)}
-#start h1{font-size:46px;line-height:1.02;margin:0;letter-spacing:-.03em}
-#start p{margin:0;max-width:32ch;font-size:17px}
-#start button{background:var(--ink);color:#fff;border-radius:30px;min-height:58px;padding:0 30px;font-weight:700;font-size:18px}
-#start .plain{background:none;color:var(--ink);text-decoration:underline;min-height:44px;font-size:16px}
-#shot{position:fixed;inset:0;background:var(--ink)}
+#home{position:fixed;inset:0 0 calc(-1*var(--gap,0px));overflow:auto;background:var(--tag);color:var(--ink)}
+#home>div{min-height:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:calc(var(--top) + 44px) 24px calc(var(--bot) + var(--gap,0px) + 28px)}
+#home h1{font-size:52px;line-height:1;margin:0 0 10px;letter-spacing:-.04em}
+#home p{margin:0;font-size:18px;max-width:30ch}
+#home #why{margin-top:14px;font-weight:650}
+#rate{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:8px;align-items:center}
+.cur{position:relative;background:#fff;border-radius:18px;padding:12px 14px;min-height:104px}
+.cur small,.cur i{display:block;font-style:normal;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cur b{display:block;font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.cur b::after{content:'';display:inline-block;width:9px;height:9px;border:solid;border-width:0 3px 3px 0;transform:rotate(45deg);margin:0 0 7px 10px}
+.cur select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:17px;cursor:pointer}
+.cur:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+#rate button{background:var(--ink);color:#fff;border-radius:26px;height:52px;font-size:22px}
+#homeR{grid-column:1/-1;font-size:16px;margin-top:4px}
+#home nav{display:grid;gap:12px}
+#home nav button{background:#fff;color:var(--ink);border-radius:18px;min-height:64px;font-weight:700;font-size:19px}
+#home nav #go{background:var(--ink);color:#fff;min-height:92px;font-size:24px}
+#home :focus-visible{outline-color:var(--ink)}
+#shot{position:fixed;inset:0 0 calc(-1*var(--gap,0px));background:var(--ink)}
 #roll{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--top) + 78px) 0 calc(var(--bot) + 96px)}
 #sheet{position:relative;margin:0 auto}
 #sheet canvas{display:block;width:100%}
@@ -51,9 +67,10 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .num{position:absolute;border:1.5px dashed rgba(255,223,43,.95);background:rgba(255,223,43,.14);border-radius:4px;padding:0}
 #note{position:absolute;top:0;left:0;right:0;padding:calc(var(--top) + 12px) 18px 12px;background:rgba(17,17,17,.88);text-align:center;font-size:15px}
 #set{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;background:#fff;color:var(--ink)}
-#set form{max-width:520px;margin:0 auto;padding:calc(var(--top) + 18px) 20px calc(var(--bot) + 32px);user-select:text;-webkit-user-select:text}
-#set header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-#set h2{font-size:32px;margin:0;letter-spacing:-.02em}
+#set form{max-width:520px;margin:0 auto;padding:0 20px calc(var(--bot) + 32px);user-select:text;-webkit-user-select:text}
+#set header{position:sticky;top:0;z-index:1;background:#fff;display:flex;justify-content:space-between;gap:10px;margin:0 -20px;padding:calc(var(--top) + 12px) 20px 10px}
+#set h2{font-size:34px;margin:8px 0 14px;letter-spacing:-.02em}
+#set ol{margin:8px 0;padding-left:22px;color:#444;font-size:15px}
 #set h3{font-size:18px;margin:28px 0 8px}
 #set button{background:var(--ink);color:#fff;border-radius:24px;min-height:46px;padding:0 20px;font-weight:650}
 #set .soft{background:#ececec;color:var(--ink)}
@@ -74,24 +91,36 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
-<div id="stage">
+<div id="stage" hidden>
   <video id="video" playsinline muted autoplay></video>
   <div id="frame"></div>
   <div id="live"></div>
   <div id="out" role="status" aria-live="polite"><div id="big"></div><div id="small"></div></div>
-  <div id="bar"><button id="pair" aria-label="Currencies and rate"><b id="pairT"></b><span id="pairR"></span></button></div>
+  <div id="bar"><button id="home1" class="home">‹ Home</button><button id="pair" aria-label="Currencies and rate"><b id="pairT"></b><span id="pairR"></span></button></div>
   <div class="keys">
     <button id="pick">Photo</button>
     <button id="snap">Whole menu</button>
     <button id="gear">Settings</button>
   </div>
-  <div id="start">
-    <h1>What does it cost at home?</h1>
-    <p id="why">Point the camera at a price and see it in your own currency. Pictures stay on this phone.</p>
-    <button id="go">Start the camera</button>
-    <button id="go2" class="plain">Use a photo instead</button>
-  </div>
 </div>
+<main id="home"><div>
+  <div>
+    <h1>Cenovka</h1>
+    <p>Point the camera at a price and see it in any currency you choose.</p>
+    <p id="why" role="status"></p>
+  </div>
+  <div id="rate">
+    <div class="cur"><small>Menu is in</small><b id="homeA"></b><i id="homeAn"></i><select id="hfrom" aria-label="Menu is in"></select></div>
+    <button id="swap0" aria-label="Swap currencies">⇄</button>
+    <div class="cur"><small>Show me</small><b id="homeB"></b><i id="homeBn"></i><select id="hto" aria-label="Show me"></select></div>
+    <span id="homeR"></span>
+  </div>
+  <nav>
+    <button id="go">Scan prices</button>
+    <button id="go2">Open a photo</button>
+    <button id="gear0">Settings</button>
+  </nav>
+</div></main>
 <div id="shot" hidden>
   <div id="roll"><div id="sheet"><canvas id="pic"></canvas><div id="tags"></div></div></div>
   <div id="note" role="status"></div>
@@ -100,7 +129,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <input id="file" type="file" accept="image/*" hidden>
 <dialog id="set">
   <form method="dialog">
-    <header><h2>Settings</h2><button value="ok">Done</button></header>
+    <header><button value="ok" id="setBack"></button><button type="button" id="setHome" class="soft">Home</button></header>
+    <h2>Settings</h2>
     <div class="two">
       <div><label for="from">Menu is in</label><select id="from"></select></div>
       <button type="button" id="swap" class="soft" aria-label="Swap currencies">⇄</button>
@@ -117,14 +147,19 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     <label for="fee">Add this many percent</label>
     <input id="fee" inputmode="decimal" autocomplete="off">
     <p>Banks usually charge a little more than the official rate. Leave 0 for the plain rate.</p>
+    <h3>Camera permission</h3>
+    <p>For home screen apps like this one, iPhone forgets the camera permission every time the app is closed. This should stop it asking:</p>
+    <ol><li>Open the iPhone's own Settings app.</li><li>Tap Apps, then Safari.</li><li>Under Settings for Websites, tap Camera and choose Allow.</li></ol>
+    <p>This allows the camera for all websites, not only Cenovka.</p>
     <h3>Offline use</h3>
     <p id="off"></p>
+    <p>Version 4</p>
   </form>
 </dialog>
 <script>
 /* ---------- finding prices in recognised words ---------- */
 const MARKS = {
-  PLN: 'z[łltkíi1!|]\\.?|pln', CZK: 'k[čcćeéèë]\\.?|czk', EUR: '€|eur|euro', USD: 'us\\$|\\$|usd', GBP: '£|gbp',
+  PLN: 'z[łltkíi1!|}{)/jf]\\.?|pln', CZK: 'k[čcćeéèë¢&]?\\.?|czk', EUR: '€|eur|euro', USD: 'us\\$|\\$|usd', GBP: '£|gbp',
   HUF: 'ft\\.?|huf', CHF: 'chf|fr\\.?|sfr\\.?', RON: 'lei|ron', DKK: 'kr\\.?|dkk', SEK: 'kr\\.?|sek', NOK: 'kr\\.?|nok', ISK: 'kr\\.?|isk',
   TRY: '₺|tl|try', UAH: '₴|грн\\.?|uah', JPY: '¥|円|jpy', CNY: '¥|元|cny|rmb', KRW: '₩|원|krw', THB: '฿|thb', INR: '₹|rs\\.?|inr', ILS: '₪|ils',
   VND: '₫|đ|vnd', RSD: 'din\\.?|rsd', BAM: 'km|bam', ALL: 'lek[eë]?|all', GEL: '₾|gel', CAD: '\\$|cad', AUD: '\\$|aud', MXN: '\\$|mxn', AED: 'aed|dhs?'
@@ -132,20 +167,22 @@ const MARKS = {
 const UNIT = /^[ \u00a0]?(?:g|¢|gr|kg|dkg|dag|mg|ml|cl|dl|[lLI|]|cm|mm|m|szt|ks|pcs|st|%|°|º|kcal|kj|min|os|osob|x|×|"|”|vol|plátk\w*)(?![a-zà-ž\d])/i;
 
 // tilt of the text: the slope at which the words line up best
-function tiltOf(ws) {
-  if (ws.length < 2) return 0;
+function tiltOf(ws, strict) {
+  if (strict) ws = ws.filter(w => w.c > 75 && /[\p{L}\d]{2}/u.test(w.t));
+  if (ws.length < (strict ? 8 : 2)) return 0;
   const mid = ws.map(w => w.y1 - w.y0).sort((a, b) => a - b)[ws.length >> 1], bin = Math.max(2, mid / 3);
-  let slope = 0, top = -1;
+  let slope = 0, top = -1, flat = 0;
   for (let i = 0; i <= 70; i++) {
     const s = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .004, y = ws.map(w => (w.y0 + w.y1) / 2 - s * (w.x0 + w.x1) / 2);
     let sum = 0;
     for (let a = 0; a < ws.length; a++) for (let b = a + 1; b < ws.length; b++) { const d = Math.abs(y[a] - y[b]); if (d < bin) sum += (1 - d / bin) * Math.min(6, ws[a].t.length) * Math.min(6, ws[b].t.length); }
+    if (!i) flat = sum;
     if (sum > top * 1.02) { top = sum; slope = s; }
   }
-  return slope;
+  return strict && top < flat * 1.25 ? 0 : slope;
 }
 function rows(words) {
-  const ws = words.filter(w => w.t.trim() && w.y1 > w.y0).sort((a, b) => a.x0 - b.x0), out = [], slope = tiltOf(ws);
+  const ws = words.filter(w => w.t.trim() && w.y1 > w.y0 && (w.c > 60 || /[\p{L}\d€$£¥₺₴₩฿₹₪₫₾,.-]/u.test(w.t))).sort((a, b) => a.x0 - b.x0), out = [], slope = tiltOf(ws);
   const level = w => (w.y0 + w.y1) / 2 - slope * (w.x0 + w.x1) / 2;
   for (const w of ws) {
     const cy = level(w);
@@ -206,7 +243,7 @@ function findPrices(words, opt) {
       const value = dec ? +(s.slice(0, dec.index).replace(/\D/g, '') + '.' + dec[1]) : +s.replace(/\D/g, '');
       const signA = after.exec(A), signB = signA ? null : before.exec(B), dash = /^[ ]?[.,][ ]?[-–—=]+(?![ ]?\d)/.exec(A);
       const e = b + (signA ? signA[0].length : dash ? dash[0].length : 0), st = signB ? a - signB[0].replace(/^[^\p{L}€$£¥₺₴₩฿₹₪₫₾]/u, '').length : a;
-      const item = { value, text: s.replace('\u00a0', ' '), ...box(st, e) };
+      const item = { value, n: e - st, sign: !!(signA || signB || dash), text: s.replace('\u00a0', ' '), ...box(st, e), c: box(a, b).c };
       let ok;
       if (!value) continue;
       if (signA || signB || dash) ok = true;
@@ -283,13 +320,15 @@ function paint() {
   const from = own ? 'my own rate' : S.rates ? 'rate from ' + day(S.rates.date) : '';
   const fee = S.fee ? ', +' + plain(S.fee) + '% fee' : '';
   $('pairR').textContent = r ? '1 ' + S.from + ' = ' + plain(r) + ' ' + S.to + ', ' + from + fee : 'No rate yet. Tap to set one.';
+  $('homeA').textContent = S.from; $('homeB').textContent = S.to; $('homeAn').textContent = nameOf(S.from); $('homeBn').textContent = nameOf(S.to);
+  $('homeR').textContent = r ? '1 ' + S.from + ' = ' + plain(r) + ' ' + S.to + ', ' + from + fee : 'No rate yet. Go online, or set one in Settings.';
   $('nowR').textContent = r ? '1 ' + S.from + ' = ' + plain(r) + ' ' + S.to : 'No rate for this pair yet';
   $('nowS').textContent = !r ? 'Go online once, or type your own rate below.' : own ? 'My own rate' + (auto(S.from, S.to) ? '. The automatic one is ' + plain(auto(S.from, S.to)) + '.' : '') : 'Automatic, from ' + day(S.rates.date);
   const codes = [...new Set([...FIRST, ...Object.keys(S.rates ? S.rates.eur : {}).sort(), S.from, S.to])];
-  for (const id of ['from', 'to']) {
+  for (const id of ['from', 'to', 'hfrom', 'hto']) {
     const s = $(id);
     if (s.options.length !== codes.length) s.replaceChildren(...codes.map(c => new Option(c + ' – ' + nameOf(c), c)));
-    s.value = S[id];
+    s.value = S[id.replace('h', '')];
   }
   $('ownA').textContent = '1 ' + S.from + ' ='; $('ownB').textContent = S.to;
   $('ownDel').hidden = !own;
@@ -365,8 +404,8 @@ async function readLevel(canvas, start = 0) {
       return { ...w, x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh };
     });
   };
-  let words = await turn(start), s = words.length > 4 ? tiltOf(words) : 0;
-  if (words.length > 4 && Math.abs(s - start) > .018) words = await turn(s);
+  let words = await turn(start), s = tiltOf(words, true);
+  if (Math.abs(s - start) > .018) words = await turn(s);
   return { words, tilt: Math.abs(s) > .012 ? s : 0 };
 }
 
@@ -407,102 +446,233 @@ function prepare(src, sx, sy, sw, sh, w) {
 
 /* ---------- live camera ---------- */
 const video = $('video');
-let stream = null, running = false, photo = null, seen = [], thumb = null, tilt = 0;
+let stream = null, running = false, photo = null, tilt = 0;
+let marks = [], lead = null, lastSeen = 0;      // prices being followed, the one shown large, when one was last shown
 function frameBox() {
-  const f = $('frame').getBoundingClientRect(), W = innerWidth, H = innerHeight, k = Math.max(W / video.videoWidth, H / video.videoHeight);
-  const L = (W - video.videoWidth * k) / 2, T = (H - video.videoHeight * k) / 2, px = f.width * .22, py = f.height * .3;
+  const f = $('frame').getBoundingClientRect(), v = video.getBoundingClientRect(), k = Math.max(v.width / video.videoWidth, v.height / video.videoHeight);
+  const L = v.left + (v.width - video.videoWidth * k) / 2, T = v.top + (v.height - video.videoHeight * k) / 2, px = f.width * .22, py = f.height * .3;
   const left = Math.max(L, f.left - px), top = Math.max(T, f.top - py), right = Math.min(L + video.videoWidth * k, f.right + px), bottom = Math.min(T + video.videoHeight * k, f.bottom + py);
-  return { f, left, top, wide: right - left, sx: (left - L) / k, sy: (top - T) / k, sw: (right - left) / k, sh: (bottom - top) / k };
+  return { f, left, top, wide: right - left, high: bottom - top, sx: (left - L) / k, sy: (top - T) / k, sw: (right - left) / k, sh: (bottom - top) / k };
+}
+/* The app has three places: home, camera and photo. The camera runs only while its place is open.
+   The address (#...) is never changed: iPhone home-screen apps would ask for the camera again. */
+let place = 'home', photoFrom = 'home', starting = false;
+function go(to, message) {
+  place = to;
+  $('home').hidden = to !== 'home'; $('stage').hidden = to === 'home'; $('shot').hidden = to !== 'photo';
+  if (to !== 'photo') photo = null;
+  if (to === 'home') { stopCamera(); $('why').textContent = message || ''; $('home').scrollTop = 0; }
+  if (to === 'camera') { forget(); startCamera(); }
 }
 async function startCamera() {
-  if (stream) return;
+  if (stream || starting) return;
+  starting = true;
+  let got;
   try {
     if (!navigator.mediaDevices) throw Object.assign(new Error(), { name: 'NoCamera' });
-    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    got = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
   } catch (e) {
-    $('start').hidden = false;
-    $('why').textContent = e.name === 'NotAllowedError' ? 'The camera is blocked. Allow it when your phone asks, or in Settings under Safari, Camera. You can still use a photo.' : 'The camera did not start. You can still use a photo.';
+    starting = false;
+    if (place === 'camera') go('home', e.name === 'NotAllowedError' ? 'The camera was not allowed. Tap Scan prices to be asked again, or open a photo.' : 'The camera did not start. Try again, or open a photo.');
     return;
   }
+  starting = false;
+  if (place === 'home') { got.getTracks().forEach(t => t.stop()); return; }        // left again before the camera was ready
+  stream = got;
   video.srcObject = stream;
   try { await video.play(); } catch {}
-  $('start').hidden = true;
-  S.cam = 1; store.save();
   loop();
 }
-function stopCamera() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; seen = []; thumb = null; }
+function stopCamera() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; before = null; forget(); }
+// back from another app: iPhone usually wakes the camera by itself, start it again only if it does not
+async function wakeCamera() {
+  if (place !== 'camera') return;
+  if (!stream) return startCamera();
+  video.play().catch(() => {});
+  const t = video.currentTime;
+  await new Promise(r => setTimeout(r, 1200));
+  if (place === 'camera' && !document.hidden && stream && video.currentTime === t) { stopCamera(); startCamera(); }
+}
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
-// true when the picture in the frame has hardly changed since the last read
-function same(b) {
-  const c = document.createElement('canvas'); c.width = 48; c.height = 16;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  g.drawImage(video, b.sx, b.sy, b.sw, b.sh, 0, 0, 48, 16);
-  const d = g.getImageData(0, 0, 48, 16).data;
-  let diff = 0;
-  if (thumb) for (let i = 0; i < d.length; i += 4) diff += Math.abs(d[i + 1] - thumb[i + 1]);
-  if (diff / 768 > 24 && seen.length) { seen = []; showLive(); }
-  const still = thumb && diff / 768 < 2.5;
-  if (!still) thumb = d;
-  return still;
+/* Following: a small grey copy of the picture is taken many times a second. Each price keeps
+   a cut-out of itself, which is looked for near its last place. So a price stays, and moves
+   along with the picture, for as long as it can be seen, even when a reading fails. */
+const VW = 360, eye = document.createElement('canvas');
+function look(b) {
+  const q = VW / b.wide, h = Math.round(b.high * q);
+  if (eye.width !== VW || eye.height !== h) { eye.width = VW; eye.height = h; }
+  const g = eye.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(video, b.sx, b.sy, b.sw, b.sh, 0, 0, VW, h);
+  const d = g.getImageData(0, 0, VW, h).data, px = new Uint8Array(VW * h);
+  for (let i = 0; i < px.length; i++) px[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+  return { px, h, q, left: b.left, top: b.top };
 }
+function cutOut(v, m, x, y) {
+  const hw = Math.min(70, Math.round(m.w * v.q / 2) + 4), hh = Math.min(30, Math.round(m.h * v.q / 2) + 4), cx = Math.round((x - v.left) * v.q), cy = Math.round((y - v.top) * v.q);
+  if (cx - hw < 0 || cy - hh < 0 || cx + hw >= VW || cy + hh >= v.h) return null;
+  const at = [], val = [];
+  for (let j = -hh; j <= hh; j += 2) for (let i = -hw; i <= hw; i += 2) { at.push(j * VW + i); val.push(v.px[(cy + j) * VW + cx + i]); }
+  const mean = val.reduce((a, c) => a + c, 0) / val.length, dev = Math.sqrt(val.reduce((a, c) => a + (c - mean) ** 2, 0));
+  return dev < 20 ? null : { hw, hh, at, val: val.map(c => (c - mean) / dev) };
+}
+function likeness(v, p, cx, cy) {
+  if (cx - p.hw < 0 || cy - p.hh < 0 || cx + p.hw >= VW || cy + p.hh >= v.h) return -1;
+  const o = cy * VW + cx, n = p.at.length;
+  let s = 0, ss = 0, sp = 0;
+  for (let i = 0; i < n; i++) { const c = v.px[o + p.at[i]]; s += c; ss += c * c; sp += c * p.val[i]; }
+  return sp / Math.sqrt(Math.max(1, ss - s * s / n));
+}
+function find(v, p, x, y, reach) {
+  const ox = Math.round((x - v.left) * v.q), oy = Math.round((y - v.top) * v.q);
+  let best = { s: likeness(v, p, ox, oy), x: ox, y: oy };
+  const test = (cx, cy) => { const s = likeness(v, p, cx, cy); if (s > best.s + .002) best = { s, x: cx, y: cy }; };
+  if (best.s < .97) {
+    for (let j = -reach; j <= reach; j += 2) for (let i = -reach; i <= reach; i += 2) test(ox + i, oy + j);
+    const { x: bx, y: by } = best;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) test(bx + i, by + j);
+  }
+  return { s: best.s, dx: (best.x - ox) / v.q, dy: (best.y - oy) / v.q };
+}
+// how far the whole picture has moved since the last look; dish names keep similar prices apart
+function moved(v, o) {
+  const val = [], at = [], M = 22;
+  if (v.h !== o.h || v.h < M * 2 + 20) return null;
+  for (let y = M; y < v.h - M; y += 3) for (let x = M; x < VW - M; x += 5) { at.push(y * VW + x); val.push(o.px[y * VW + x]); }
+  const n = at.length, mean = val.reduce((a, c) => a + c, 0) / n, dev = Math.sqrt(val.reduce((a, c) => a + (c - mean) ** 2, 0)) || 1;
+  for (let i = 0; i < n; i++) val[i] = (val[i] - mean) / dev;
+  const like = (dx, dy, st) => { let s = 0, ss = 0, sp = 0, k = 0, w = 0; const d = dy * VW + dx; for (let i = 0; i < n; i += st) { const c = v.px[at[i] + d]; s += c; ss += c * c; sp += c * val[i]; w += val[i]; k++; } return (sp - w * s / k) / Math.sqrt(Math.max(1, ss - s * s / k)) * Math.sqrt(st); };
+  let best = { s: like(0, 0, 1), x: 0, y: 0 };
+  if (best.s < .97) {
+    let c = { s: -1, x: 0, y: 0 };
+    for (let y = -20; y <= 20; y += 2) for (let x = -20; x <= 20; x += 2) { const s = like(x, y, 3); if (s > c.s) c = { s, x, y }; }
+    for (const q of [c, { x: 0, y: 0 }]) for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) { const X = q.x + x, Y = q.y + y, s = like(X, Y, 1); if (s > best.s + .002) best = { s, x: X, y: Y }; }
+  }
+  // too unlike, or moved further than was searched: rather give up than guess
+  return best.s > .65 && Math.abs(best.x) < 20 && Math.abs(best.y) < 20 ? { x: best.x / v.q, y: best.y / v.q } : null;
+}
+const middle = a => [...a].sort((x, y) => x - y)[a.length >> 1];
+function forget() { marks.forEach(m => m.el && m.el.remove()); marks = []; lead = null; lastSeen = 0; showLive(); }
+function drop(m) { if (m.el) m.el.remove(); marks = marks.filter(q => q !== m); if (lead === m) lead = null; }
+
+let ticking = false, lastTick = 0, before = null, cam = { x: 0, y: 0, cut: 0, speed: 0 };   // cam: movement so far; cut goes up when it was too fast to follow
+function tick(now) {
+  if (!stream) { ticking = false; return; }
+  requestAnimationFrame(tick);
+  if (now - lastTick < 60 || photo || $('set').open || !video.videoWidth) return;
+  lastTick = now;
+  const b = frameBox(), v = look(b), t = Date.now(), d = before ? moved(v, before) : { x: 0, y: 0 };
+  if (d) { cam.x += d.x; cam.y += d.y; } else if (before) cam.cut++;
+  before = v;
+  cam.speed = d ? Math.hypot(d.x, d.y) : 99;
+  for (const m of [...marks]) {
+    if (d) { m.x += d.x; m.y += d.y; }
+    const g = find(v, m.cut, m.x, m.y, 4);
+    if (g.s > .55) { m.x += g.dx; m.y += g.dy; }
+    if (g.s > .77) m.ok = t;                                      // surely the same price; a blurred look only moves it
+    const out = m.x < b.f.left - 24 || m.x > b.f.right + 24 || m.y < b.f.top - 14 || m.y > b.f.bottom + 14;
+    if (t - m.ok > 600 || (!d && g.s < .85) || out) drop(m);
+  }
+  showLive();
+}
+
 async function loop() {
+  if (!ticking) { ticking = true; requestAnimationFrame(tick); }
   if (running) return;
   running = true;
-  let stillReads = 0;
   while (stream) {
     if (photo || $('set').open || readerState !== 'ready' || !video.videoWidth) { await pause(200); continue; }
-    const b = frameBox();
-    stillReads = same(b) ? stillReads + 1 : 0;
-    if (stillReads > 2 && seen.length) { seen.forEach(p => p.last = Date.now()); await pause(150); continue; }
+    for (let i = 0; i < 25 && cam.speed > 5; i++) await pause(40);      // do not waste a reading on a swipe
     try {
-      const w = Math.min(1400, Math.max(900, b.sw)), k = b.wide / w, img = prepare(video, b.sx, b.sy, b.sw, b.sh, w);
-      const got = await readLevel(img, tilt), { found } = findPrices(got.words, opts(true));
+      const b = frameBox(), w = Math.min(1100, Math.max(800, b.sw)), k = b.wide / w, cur = S.from;
+      const img = prepare(video, b.sx, b.sy, b.sw, b.sh, w), v = look(b);
+      const then = { ...cam };
+      marks.forEach(m => { m.x0 = m.x; m.y0 = m.y; });
+      const got = await readLevel(img, tilt), r = findPrices(got.words, opts(true));
       tilt = got.tilt;
-      if (!photo && stream) remember(found
+      const place = l => l
         .filter(p => { const m = (p.y1 - p.y0) * .35; return p.x0 > m && p.x1 < img.width - m && p.y0 > 2 && p.y1 < img.height - 2; })
-        .map(p => ({ ...p, x0: b.left + p.x0 * k, x1: b.left + p.x1 * k, y0: b.top + p.y0 * k, y1: b.top + p.y1 * k }))
-        .filter(p => { const x = (p.x0 + p.x1) / 2, y = (p.y0 + p.y1) / 2; return p.x1 > b.f.left && p.x0 < b.f.right && x > b.f.left - 20 && x < b.f.right + 20 && y > b.f.top && y < b.f.bottom; }), b.f);
+        .map(p => ({ value: p.value, c: p.c, sign: p.sign, x: b.left + (p.x0 + p.x1) / 2 * k, y: b.top + (p.y0 + p.y1) / 2 * k, w: (p.x1 - p.x0) * k, h: Math.min(p.y1 - p.y0, (p.x1 - p.x0) / p.n * 1.9) * k }));
+      if (!photo && stream && cur === S.from && then.cut === cam.cut) learn(place(r.found), place(r.rest), v, b.f, then);
     } catch (e) { console.warn('read', e); await pause(500); }
-    await pause(30);
+    // once everything in view is well known, read less often and save battery
+    const seen = cam.cut;
+    for (let i = 0; i < 9 && marks.length && marks.every(m => m.reads > 4) && cam.cut === seen && cam.speed < 5; i++) await pause(50);
+    await pause(20);
   }
   running = false;
 }
-// a price shows at once when it was read clearly, otherwise after it was read twice
-function remember(list, f) {
-  const now = Date.now();
-  for (const p of list) {
-    const old = seen.find(q => q.value === p.value && Math.abs(q.y0 - p.y0) < 60 && Math.abs(q.x0 - p.x0) < 120);
-    if (old) Object.assign(old, p, { last: now, hits: old.hits + 1 });
-    else {
-      seen = seen.filter(q => !(q.x0 < p.x1 && q.x1 > p.x0 && q.y0 < p.y1 && q.y1 > p.y0));
-      seen.push({ ...p, last: now, hits: p.c > 75 ? 2 : 1 });
+
+// takes in one reading. Prices already followed only collect votes, so one bad reading changes nothing
+function learn(found, rest, v, f, then) {
+  const t = Date.now(), hit = (m, p) => Math.abs(m.y0 - p.y) < Math.max(m.h, p.h) * .7 && Math.abs(m.x0 - p.x) < (m.w + p.w) / 2;
+  for (const [p, sure] of [...found.map(p => [p, true]), ...rest.map(p => [p, false])]) {
+    const m = marks.find(q => q.x0 !== undefined && hit(q, p));
+    if (m) {
+      if (!sure && !m.votes[p.value]) continue;
+      for (const q in m.votes) m.votes[q] *= .85;
+      m.votes[p.value] = (m.votes[p.value] || 0) + p.c / 100 * (p.sign ? 1.4 : 1);
+      m.reads++;
+      const top = Object.keys(m.votes).reduce((a, c) => m.votes[c] > m.votes[a] ? c : a);
+      // another value wins with clearly more votes, or when it is read clearly twice in a row
+      m.again = p.value !== m.value && p.c > 60 && m.other === p.value; m.other = p.value === m.value || p.c > 60 ? p.value : m.other;
+      if (m.again) { m.votes = { [p.value]: 2 }; m.value = p.value; m.ws = [p.w]; m.shown = true; }
+      else if (+top !== m.value && m.votes[top] > (m.votes[m.value] || 0) * (m.shown ? 1.4 : 1)) m.value = +top;
+      if (p.value === m.value) {
+        for (const [q, n] of [['ws', p.w], ['hs', p.h], ['ox', p.x - m.x0], ['oy', p.y - m.y0]]) { m[q].push(n); if (m[q].length > 9) m[q].shift(); }
+        m.shown = m.shown || m.votes[p.value] > .95;
+        m.cut = cutOut(v, m, m.x0, m.y0) || m.cut;
+      }
+    } else if (sure && p.x > f.left - 20 && p.x < f.right + 20 && p.y > f.top && p.y < f.bottom) {
+      const n = { ...p, votes: { [p.value]: p.c / 100 * (p.sign ? 1.4 : 1) }, reads: 1, ok: t, ws: [p.w], hs: [p.h], ox: [0], oy: [0], shown: p.sign ? p.c > 62 : p.c > 92 };
+      n.cut = cutOut(v, n, p.x, p.y);
+      if (!n.cut) continue;
+      n.x += cam.x - then.x; n.y += cam.y - then.y;              // the picture may have moved while reading
+      const g = find(look(frameBox()), n.cut, n.x, n.y, 6);
+      if (g.s < .6) continue;
+      n.x += g.dx; n.y += g.dy;
+      marks.push(n);
     }
   }
-  seen = seen.filter(q => now - q.last < 1400);
-  const cx = (f.left + f.right) / 2, cy = (f.top + f.bottom) / 2, far = p => Math.hypot(((p.x0 + p.x1) / 2 - cx) / 3, (p.y0 + p.y1) / 2 - cy);
-  seen.sort((a, b) => far(a) - far(b));
-  showLive();
 }
 function label(p, size) {
   const e = document.createElement('div');
   e.className = 'lab'; e.textContent = convert(p.value); e.style.fontSize = size + 'px';
   return e;
 }
+const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
 function showLive() {
-  const list = seen.filter(p => p.hits > 1), one = list[0], box = $('live');
-  box.replaceChildren(...list.map(p => {
-    const e = label(p, Math.min(30, Math.max(14, (p.y1 - p.y0) * 1.05)));
-    e.style.top = (p.y0 + p.y1) / 2 + 'px'; e.style.right = Math.max(4, innerWidth - p.x1 - 4) + 'px'; e.style.transform = 'translateY(-50%)';
-    return e;
-  }));
-  unstack(box);
-  $('big').textContent = one ? convert(one.value) : '';
-  $('small').textContent = one ? money(one.value, S.from)
-    : readerState === 'loading' ? 'Getting ready. The first time takes a little longer.'
-    : readerState === 'failed' ? 'The text reader could not be loaded. Go online once and reopen the app.'
-    : 'Put a price inside the frame';
-  $('snap').disabled = readerState !== 'ready';
+  const t = Date.now(), list = marks.filter(m => m.shown), f = $('frame').getBoundingClientRect(), cx = (f.left + f.right) / 2, cy = (f.top + f.bottom) / 2;
+  const far = m => Math.hypot((m.x - cx) / 3, m.y - cy);
+  for (const m of list) {
+    if (!m.el) { m.el = document.createElement('div'); m.el.className = 'lab'; $('live').append(m.el); }
+    const text = convert(m.value), h = middle(m.hs);
+    if (!m.size || Math.abs(h - m.size) > m.size * .3) m.size = h;               // steady size, changes only when really closer or further
+    const w = Math.max(...m.ws.slice(-9).sort((a, c) => a - c).slice(0, Math.ceil(m.ws.length * .8)));
+    if (m.el.textContent !== text) m.el.textContent = text;
+    const fs = Math.round(Math.min(30, Math.max(14, m.size * 1.05))) + 'px', mw = Math.round(w + 8) + 'px';
+    if (m.el.style.fontSize !== fs) m.el.style.fontSize = fs;
+    if (m.el.style.minWidth !== mw) m.el.style.minWidth = mw;
+    m.lw = m.el.offsetWidth; m.lh = m.el.offsetHeight;
+    m.lx = Math.max(4, Math.min(innerWidth - m.lw - 4, m.x + middle(m.ox) - m.lw / 2)); m.ly = m.y + middle(m.oy) - m.lh / 2;
+    m.el.style.opacity = t - m.ok > 200 ? 0 : 1;
+  }
+  const row = [...list].sort((a, c) => c.lx - a.lx);                              // neighbours on one line do not cover each other
+  row.forEach((m, i) => { for (const o of row.slice(0, i)) if (Math.abs(o.ly - m.ly) < m.lh * .6 && m.lx + m.lw + 3 > o.lx) m.lx = o.lx - m.lw - 3; });
+  for (const m of list) m.el.style.transform = `translate(${m.lx.toFixed(1)}px,${m.ly.toFixed(1)}px)`;
+  const near = [...list].sort((a, c) => far(a) - far(c))[0];
+  if (!list.includes(lead) || far(near) < far(lead) - 14) lead = near || null;
+  if (lead) lastSeen = t;
+  if (lead) { put('big', convert(lead.value)); put('small', money(lead.value, S.from)); }
+  else if (t - lastSeen > 800) {
+    put('big', '');
+    put('small', !stream ? 'Starting the camera…' : readerState === 'loading' ? 'Getting ready. The first time takes a little longer.'
+      : readerState === 'failed' ? 'The text reader could not be loaded. Go online once and reopen the app.'
+      : 'Put a price inside the frame');
+  }
+  const off = readerState !== 'ready';
+  if ($('snap').disabled !== off) $('snap').disabled = off;
 }
 
 function unstack(box) {
@@ -521,7 +691,8 @@ async function openPhoto(src, w, h) {
   pic.width = Math.round(w * k); pic.height = Math.round(h * k);
   pic.getContext('2d').drawImage(src, 0, 0, pic.width, pic.height);
   const mine = photo = { items: null };
-  zoom = 1; $('shot').hidden = false; $('tags').replaceChildren(); fit();
+  if (place !== 'photo') photoFrom = place;
+  go('photo'); photo = mine; zoom = 1; $('back').textContent = photoFrom === 'camera' ? 'Back to camera' : 'Home'; $('tags').replaceChildren(); fit();
   $('note').textContent = 'Reading the menu…';
   loadReader();
   while (readerState === 'loading') await pause(150);
@@ -566,10 +737,11 @@ function fit() {
   $('zoom').textContent = zoom < 3 ? 'Zoom in' : 'Zoom out';
   drawTags();
 }
-function closePhoto() { photo = null; $('shot').hidden = true; seen = []; thumb = null; showLive(); if (S.cam && !stream) startCamera(); }
+function closePhoto() { go(photoFrom); }
 
 /* ---------- buttons ---------- */
-$('go').onclick = () => { loadReader(); startCamera(); };
+$('go').onclick = () => { loadReader(); go('camera'); };
+$('home1').onclick = () => go('home');
 $('go2').onclick = $('pick').onclick = () => $('file').click();
 $('snap').onclick = () => video.videoWidth && openPhoto(video, video.videoWidth, video.videoHeight);
 $('back').onclick = closePhoto;
@@ -579,15 +751,18 @@ $('file').onchange = async e => {
   if (!f) return;
   const img = new Image(), u = URL.createObjectURL(f);
   img.onload = () => { openPhoto(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(u); };
-  img.onerror = () => { $('why').textContent = 'That picture could not be opened.'; URL.revokeObjectURL(u); };
+  img.onerror = () => { go('home', 'That picture could not be opened.'); URL.revokeObjectURL(u); };
   img.src = u;
 };
-const openSet = () => { $('own').value = S.own[S.from + '>' + S.to] || ''; $('fee').value = S.fee; $('ownMsg').textContent = 'Your own rate is used until you remove it, online and offline.'; paint(); offlineNote(); $('set').showModal(); };
-$('gear').onclick = $('gear2').onclick = $('pair').onclick = openSet;
-const pick = () => { store.save(); $('own').value = S.own[S.from + '>' + S.to] || ''; seen = []; thumb = null; paint(); offlineNote(); };
-$('from').onchange = e => { S.from = e.target.value; pick(); };
-$('to').onchange = e => { S.to = e.target.value; pick(); };
-$('swap').onclick = () => { [S.from, S.to] = [S.to, S.from]; pick(); };
+const openSet = () => { $('own').value = S.own[S.from + '>' + S.to] || ''; $('fee').value = S.fee; $('ownMsg').textContent = 'Your own rate is used until you remove it, online and offline.'; paint(); offlineNote();
+  $('setBack').textContent = place === 'camera' ? '‹ Back to camera' : place === 'photo' ? '‹ Back to photo' : '‹ Home'; $('setHome').hidden = place === 'home';
+  $('set').showModal(); $('set').scrollTop = 0; };
+$('setHome').onclick = () => { $('set').close(); go('home'); };
+$('gear0').onclick = $('gear').onclick = $('gear2').onclick = $('pair').onclick = openSet;
+const pick = () => { store.save(); $('own').value = S.own[S.from + '>' + S.to] || ''; forget(); paint(); offlineNote(); };
+$('hfrom').onchange = $('from').onchange = e => { S.from = e.target.value; pick(); };
+$('hto').onchange = $('to').onchange = e => { S.to = e.target.value; pick(); };
+$('swap0').onclick = $('swap').onclick = () => { [S.from, S.to] = [S.to, S.from]; pick(); };
 $('upd').onclick = async () => { $('upd').textContent = 'Updating…'; const ok = await updateRates(true); $('upd').textContent = ok ? 'Updated' : 'No connection, kept the old rates'; setTimeout(() => $('upd').textContent = 'Update rates now', 2500); };
 $('ownSave').onclick = () => {
   const v = toNum($('own').value);
@@ -599,16 +774,20 @@ $('ownDel').onclick = () => { delete S.own[S.from + '>' + S.to]; delete S.own[S.
 $('fee').oninput = e => { const v = toNum(e.target.value || 0); if (v >= 0 && v < 100) { S.fee = v; store.save(); paint(); } };
 $('set').querySelector('form').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.id === 'own' ? $('ownSave').click() : e.target.blur(); } });
 addEventListener('online', () => { updateRates(); if (readerState === 'failed') loadReader(); });
-addEventListener('resize', () => { seen = []; photo ? fit() : showLive(); });
+addEventListener('resize', () => { gap(); forget(); if (photo) fit(); });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopCamera();
-  else { updateRates(); if (S.cam && !photo) startCamera(); }
+  if (!document.hidden) { updateRates(); wakeCamera(); }
 });
 
+// iPhone home-screen apps get a page that is shorter than the screen: let the picture fill the rest
+function gap() {
+  const g = navigator.standalone && innerHeight > innerWidth ? screen.height - innerHeight : 0;
+  document.documentElement.style.setProperty('--gap', (g > 0 && g < 100 ? g : 0) + 'px');
+}
+gap();
 paint();
 updateRates();
 loadReader();
-if (S.cam) startCamera();
 </script>
 </body>
 </html>
