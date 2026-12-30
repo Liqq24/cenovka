@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cenovka</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Point the camera at a price and see it in your own currency.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cenovka">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{--tag:#ffdf2b;--ink:#111;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:#fff;font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+#stage{position:fixed;inset:0;overflow:hidden}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#frame{position:absolute;left:6%;right:6%;top:33%;height:clamp(84px,16vh,130px);border-radius:14px;box-shadow:0 0 0 200vmax rgba(0,0,0,.42);outline:3px solid var(--tag);outline-offset:0}
+.lab{position:absolute;background:var(--tag);color:var(--ink);font-weight:750;line-height:1.15;padding:.06em .3em;border-radius:.24em;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
+#out{position:absolute;left:6%;right:6%;top:calc(33% + clamp(84px,16vh,130px) + 18px);text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#big{font-size:clamp(40px,13vw,60px);font-weight:800;line-height:1.05;letter-spacing:-.02em;color:var(--tag);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#small{font-size:18px;margin-top:4px}
+#bar{position:absolute;top:calc(var(--top) + 10px);left:12px;right:12px;display:flex;justify-content:center}
+#pair{background:rgba(17,17,17,.82);border-radius:16px;padding:8px 18px;min-height:52px;text-align:center}
+#pair b{display:block;font-size:18px;line-height:1.2}
+#pair span{font-size:13px;opacity:.85}
+.keys{position:absolute;left:0;right:0;bottom:0;padding:18px 24px calc(var(--bot) + 20px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.keys button{background:none;padding:0 4px;white-space:nowrap;min-height:48px;font-weight:600}
+.keys button:first-child{justify-self:start}.keys button:last-child{justify-self:end}
+.keys #snap{background:var(--tag);color:var(--ink);border-radius:32px;padding:0 26px;min-height:60px;font-weight:750;font-size:17px}
+#snap:disabled{opacity:.45}
+#start{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:18px;padding:32px;text-align:center;background:var(--tag);color:var(--ink)}
+#start h1{font-size:46px;line-height:1.02;margin:0;letter-spacing:-.03em}
+#start p{margin:0;max-width:32ch;font-size:17px}
+#start button{background:var(--ink);color:#fff;border-radius:30px;min-height:58px;padding:0 30px;font-weight:700;font-size:18px}
+#start .plain{background:none;color:var(--ink);text-decoration:underline;min-height:44px;font-size:16px}
+#shot{position:fixed;inset:0;background:var(--ink)}
+#roll{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--top) + 78px) 0 calc(var(--bot) + 96px)}
+#sheet{position:relative;margin:0 auto}
+#sheet canvas{display:block;width:100%}
+#sheet .lab{pointer-events:auto;cursor:pointer}
+.num{position:absolute;border:1.5px dashed rgba(255,223,43,.95);background:rgba(255,223,43,.14);border-radius:4px;padding:0}
+#note{position:absolute;top:0;left:0;right:0;padding:calc(var(--top) + 12px) 18px 12px;background:rgba(17,17,17,.88);text-align:center;font-size:15px}
+#set{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;background:#fff;color:var(--ink)}
+#set form{max-width:520px;margin:0 auto;padding:calc(var(--top) + 18px) 20px calc(var(--bot) + 32px);user-select:text;-webkit-user-select:text}
+#set header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#set h2{font-size:32px;margin:0;letter-spacing:-.02em}
+#set h3{font-size:18px;margin:28px 0 8px}
+#set button{background:var(--ink);color:#fff;border-radius:24px;min-height:46px;padding:0 20px;font-weight:650}
+#set .soft{background:#ececec;color:var(--ink)}
+#set label{display:block;font-weight:600;margin-bottom:4px}
+#set select,#set input{width:100%;min-height:48px;font-size:17px;border:1.5px solid #777;border-radius:10px;background:#fff;padding:0 12px}
+#set :focus-visible{outline-color:#111}
+#set p{margin:8px 0;color:#444;font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:8px;align-items:end}
+#set .two button{padding:0;min-height:48px;border-radius:10px;font-size:20px}
+#now{background:var(--tag);border-radius:14px;padding:14px 16px;margin-top:18px;font-size:17px}
+#now b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+.own{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:600}
+.acts{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+#list{list-style:none;padding:0;margin:14px 0 0}
+#list li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #ccc;padding:6px 0;font-variant-numeric:tabular-nums}
+@media (max-height:600px){#frame{top:24%}#out{top:calc(24% + clamp(84px,16vh,130px) + 12px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="video" playsinline muted autoplay></video>
+  <div id="frame"></div>
+  <div id="live"></div>
+  <div id="out" role="status" aria-live="polite"><div id="big"></div><div id="small"></div></div>
+  <div id="bar"><button id="pair" aria-label="Currencies and rate"><b id="pairT"></b><span id="pairR"></span></button></div>
+  <div class="keys">
+    <button id="pick">Photo</button>
+    <button id="snap">Whole menu</button>
+    <button id="gear">Settings</button>
+  </div>
+  <div id="start">
+    <h1>What does it cost at home?</h1>
+    <p id="why">Point the camera at a price and see it in your own currency. Pictures stay on this phone.</p>
+    <button id="go">Start the camera</button>
+    <button id="go2" class="plain">Use a photo instead</button>
+  </div>
+</div>
+<div id="shot" hidden>
+  <div id="roll"><div id="sheet"><canvas id="pic"></canvas><div id="tags"></div></div></div>
+  <div id="note" role="status"></div>
+  <div class="keys"><button id="zoom">Zoom in</button><button id="back">Back to camera</button><button id="gear2">Settings</button></div>
+</div>
+<input id="file" type="file" accept="image/*" hidden>
+<dialog id="set">
+  <form method="dialog">
+    <header><h2>Settings</h2><button value="ok">Done</button></header>
+    <div class="two">
+      <div><label for="from">Menu is in</label><select id="from"></select></div>
+      <button type="button" id="swap" class="soft" aria-label="Swap currencies">⇄</button>
+      <div><label for="to">Show me</label><select id="to"></select></div>
+    </div>
+    <div id="now"><b id="nowR"></b><span id="nowS"></span></div>
+    <div class="acts"><button type="button" id="upd" class="soft">Update rates now</button></div>
+    <h3>My own rate for this pair</h3>
+    <div class="own"><label for="own" id="ownA"></label><input id="own" inputmode="decimal" autocomplete="off"><span id="ownB"></span></div>
+    <div class="acts"><button type="button" id="ownSave">Use my rate</button><button type="button" id="ownDel" class="soft">Go back to automatic</button></div>
+    <p id="ownMsg">Your own rate is used until you remove it, online and offline.</p>
+    <ul id="list"></ul>
+    <h3>Card or exchange fee</h3>
+    <label for="fee">Add this many percent</label>
+    <input id="fee" inputmode="decimal" autocomplete="off">
+    <p>Banks usually charge a little more than the official rate. Leave 0 for the plain rate.</p>
+    <h3>Offline use</h3>
+    <p id="off"></p>
+  </form>
+</dialog>
+<script>
+/* ---------- finding prices in recognised words ---------- */
+const MARKS = {
+  PLN: 'z[łltkíi1!|]\\.?|pln', CZK: 'k[čcćeéèë]\\.?|czk', EUR: '€|eur|euro', USD: 'us\\$|\\$|usd', GBP: '£|gbp',
+  HUF: 'ft\\.?|huf', CHF: 'chf|fr\\.?|sfr\\.?', RON: 'lei|ron', DKK: 'kr\\.?|dkk', SEK: 'kr\\.?|sek', NOK: 'kr\\.?|nok', ISK: 'kr\\.?|isk',
+  TRY: '₺|tl|try', UAH: '₴|грн\\.?|uah', JPY: '¥|円|jpy', CNY: '¥|元|cny|rmb', KRW: '₩|원|krw', THB: '฿|thb', INR: '₹|rs\\.?|inr', ILS: '₪|ils',
+  VND: '₫|đ|vnd', RSD: 'din\\.?|rsd', BAM: 'km|bam', ALL: 'lek[eë]?|all', GEL: '₾|gel', CAD: '\\$|cad', AUD: '\\$|aud', MXN: '\\$|mxn', AED: 'aed|dhs?'
+};
+const UNIT = /^[ \u00a0]?(?:g|¢|gr|kg|dkg|dag|mg|ml|cl|dl|[lLI|]|cm|mm|m|szt|ks|pcs|st|%|°|º|kcal|kj|min|os|osob|x|×|"|”|vol|plátk\w*)(?![a-zà-ž\d])/i;
+
+// tilt of the text: the slope at which the words line up best
+function tiltOf(ws) {
+  if (ws.length < 2) return 0;
+  const mid = ws.map(w => w.y1 - w.y0).sort((a, b) => a - b)[ws.length >> 1], bin = Math.max(2, mid / 3);
+  let slope = 0, top = -1;
+  for (let i = 0; i <= 70; i++) {
+    const s = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .004, y = ws.map(w => (w.y0 + w.y1) / 2 - s * (w.x0 + w.x1) / 2);
+    let sum = 0;
+    for (let a = 0; a < ws.length; a++) for (let b = a + 1; b < ws.length; b++) { const d = Math.abs(y[a] - y[b]); if (d < bin) sum += (1 - d / bin) * Math.min(6, ws[a].t.length) * Math.min(6, ws[b].t.length); }
+    if (sum > top * 1.02) { top = sum; slope = s; }
+  }
+  return slope;
+}
+function rows(words) {
+  const ws = words.filter(w => w.t.trim() && w.y1 > w.y0).sort((a, b) => a.x0 - b.x0), out = [], slope = tiltOf(ws);
+  const level = w => (w.y0 + w.y1) / 2 - slope * (w.x0 + w.x1) / 2;
+  for (const w of ws) {
+    const cy = level(w);
+    let best = null, d = 1e9;
+    for (const r of out) {
+      const l = r[r.length - 1], h = Math.max(l.y1 - l.y0, w.y1 - w.y0), dy = Math.abs(level(l) - cy);
+      if (dy < h * .5 && dy < d && w.x0 > l.x0) { best = r; d = dy; }
+    }
+    best ? best.push(w) : out.push([w]);
+  }
+  return out;
+}
+
+// opt: cur = menu currency, max = largest believable price without a currency sign,
+// aimed = the person is pointing at it, so plain whole numbers count anywhere in the line
+function findPrices(words, opt) {
+  const mark = MARKS[opt.cur] || opt.cur.toLowerCase();
+  const others = Object.entries(MARKS).filter(([k]) => k !== opt.cur).flatMap(([, v]) => v.split('|')).filter(p => !mark.split('|').includes(p) && !/^(all|km|try|\$|m|kr\\\.\?)$/.test(p)).join('|');
+  const end = '(?![a-zà-ž\\d])', re = (s, f) => new RegExp(s, f || 'i');
+  const after = re('^[ \\u00a0]?(?:' + mark + ')' + end), before = re('(?:^|[^a-zà-ž])(?:' + mark + ')[ \\u00a0]?$');
+  const notA = re('^[ \\u00a0]?(?:' + others + ')' + end), notB = re('(?:^|[^a-zà-ž])(?:' + others + ')[ \\u00a0]?$');
+  const found = [], rest = [];
+  for (const row of rows(words)) {
+    let text = '';
+    const at = [], tall = Math.max(...row.map(w => w.y1 - w.y0));
+    row.forEach((w, i) => {
+      const p = row[i - 1];
+      if (p) {
+        const gap = w.x0 - p.x1, h = tall;
+        let j = ' ';
+        if (gap < h * (/^\d{3}[.,]\d\d/.test(w.t) || (row[i + 1] && after.test(row[i + 1].t)) ? .95 : .55) && /(^|\D)[1-9]\d{0,2}$/.test(p.t) && /^\d{3}(?!\d)/.test(w.t)) j = '\u00a0';
+        else if (gap < h * .3 && ((/\d[.,]$/.test(p.t) && /^\d\d(?!\d)/.test(w.t)) || (/\d$/.test(p.t) && /^[.,]\d\d(?!\d)/.test(w.t)))) j = '';
+        text += j;
+      }
+      at.push(text.length);
+      text += w.t;
+    });
+    if (opt.cur === 'PLN') text = text.replace(/([\d ])2(?=[tłk]\.?(?![\p{L}\d]))/gu, '$1z');   // zł misread as 2t
+    const box = (a, b) => {
+      const r = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9, c: 100 };
+      row.forEach((w, i) => {
+        const s = at[i], n = w.t.length;
+        if (s >= b || s + n <= a) return;
+        const k = (w.x1 - w.x0) / n;
+        r.x0 = Math.min(r.x0, w.x0 + Math.max(0, a - s) * k); r.x1 = Math.max(r.x1, w.x0 + Math.min(n, b - s) * k);
+        r.y0 = Math.min(r.y0, w.y0); r.y1 = Math.max(r.y1, w.y1); r.c = Math.min(r.c, w.c);
+      });
+      return r;
+    };
+    const gapAfter = b => { const i = row.findIndex((w, k) => at[k] >= b && /[\p{L}\d]/u.test(w.t)); if (i < 0) return 1e9; let j = i - 1; while (j > 0 && !/[\p{L}\d]/u.test(row[j].t)) j--; return (row[i].x0 - row[j].x1) / (row[j].y1 - row[j].y0); };
+    const gapBefore = a => { let i = -1; row.forEach((w, k) => { if (at[k] + w.t.length <= a && /[\p{L}\d]/u.test(w.t)) i = k; }); if (i < 0) return 1e9; const n = row.find((w, k) => at[k] + w.t.length > a); return (n.x0 - row[i].x1) / (n.y1 - n.y0); };
+    const ints = text.match(/\d+/g) || [], listy = ints.length > 1 && !/\p{L}{2}/u.test(text) && ints.every(n => +n <= 14);
+    const num = /\d{1,3}(?:[\u00a0.,']\d{3})+(?:[.,]\d{2})?(?!\d)|\d+(?:[.,]\d{1,2}(?!\d))?/g;
+    let m, used = 0;
+    while ((m = num.exec(text))) {
+      const s = m[0], a = m.index, b = a + s.length, A = text.slice(b), B = text.slice(used, a), all = text.slice(0, a);
+      const dec = /[.,](\d{1,2})$/.exec(s);
+      const value = dec ? +(s.slice(0, dec.index).replace(/\D/g, '') + '.' + dec[1]) : +s.replace(/\D/g, '');
+      const signA = after.exec(A), signB = signA ? null : before.exec(B), dash = /^[ ]?[.,][ ]?[-–—=]+(?![ ]?\d)/.exec(A);
+      const e = b + (signA ? signA[0].length : dash ? dash[0].length : 0), st = signB ? a - signB[0].replace(/^[^\p{L}€$£¥₺₴₩฿₹₪₫₾]/u, '').length : a;
+      const item = { value, text: s.replace('\u00a0', ' '), ...box(st, e) };
+      let ok;
+      if (!value) continue;
+      if (signA || signB || dash) ok = true;
+      else if (UNIT.test(A) || notA.test(A) || notB.test(B)) ok = false;
+      else if (/[\p{L}\d:\/]$/u.test(all) || /^[\p{L}:\/]/u.test(A)) ok = false;                      // A4, 7up, 12:00, 1/2
+      else if (/^[ ]?[-–—][ ]?\d/.test(A) || /\d[ ]?[-–—][ ]?$/.test(all)) ok = false;                    // 10-22
+      else if (/^[ ]?[,;.][ ]?\d/.test(A) || /\d[ ]?[,;.][ ]?$/.test(all) || listy) ok = false;           // 1, 3, 7
+      else if (/\($/.test(all) || /^\)/.test(A)) ok = false;
+      else if (value > opt.max || item.c < 60) ok = false;
+      else if (dec) ok = dec[1].length === 2 && value >= 1;
+      else if (/^(19|20)\d\d$/.test(s)) ok = false;
+      else {
+        const last = gapAfter(b) > 2.2, first = gapBefore(a) > 2.2;
+        if (/^\./.test(A) && !last) ok = false;
+        else if (opt.aimed) ok = last || s.length > 1;
+        else ok = last && (s.length > 1 ? true : first && all.trim() !== '');
+      }
+      if (ok) { found.push(item); used = e; num.lastIndex = Math.max(e, b); } else rest.push(item);
+    }
+  }
+  return { found, rest };
+}
+/* ---------- end of price finding ---------- */
+
+const $ = id => document.getElementById(id);
+const store = {
+  read() { try { return JSON.parse(localStorage.getItem('cenovka')) || {}; } catch { return {}; } },
+  save() { try { localStorage.setItem('cenovka', JSON.stringify(S)); } catch {} }
+};
+const S = Object.assign({ from: 'PLN', to: 'CZK', own: {}, fee: 0, rates: null }, store.read());
+
+/* ---------- rates and money ---------- */
+const FIRST = ['PLN', 'CZK', 'EUR', 'HUF', 'GBP', 'USD', 'CHF', 'RON', 'DKK', 'SEK', 'NOK', 'TRY', 'JPY'];
+let real; try { real = Intl.supportedValuesOf('currency'); } catch { real = null; }
+let names; try { names = new Intl.DisplayNames(['en'], { type: 'currency' }); } catch {}
+const nameOf = c => { try { return names.of(c); } catch { return c; } };
+const auto = (a, b) => { const e = S.rates && S.rates.eur; return a === b ? 1 : e && e[a] && e[b] ? e[b] / e[a] : null; };
+const ownRate = (a, b) => S.own[a + '>' + b] || (S.own[b + '>' + a] ? 1 / S.own[b + '>' + a] : null);
+const rate = () => S.from === S.to ? 1 : ownRate(S.from, S.to) || auto(S.from, S.to);
+const money = (v, c) => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: c }).format(v); } catch { return v.toFixed(2) + ' ' + c; } };
+const plain = r => new Intl.NumberFormat(undefined, { maximumSignificantDigits: 5 }).format(r);
+const convert = v => { const r = rate(); return r ? money(v * r * (1 + S.fee / 100), S.to) : '?'; };
+const day = d => new Date(d + 'T12:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const toNum = s => { const n = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : NaN; };
+
+async function getJson(url) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 9000);
+  try { const r = await fetch(url, { signal: stop.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); }
+}
+async function updateRates(force) {
+  if (!force && S.rates && Date.now() - S.rates.got < 3 * 3600e3) return true;
+  const eur = { EUR: 1 };
+  let date;
+  try {
+    for (const r of await getJson('https://api.frankfurter.dev/v2/rates?base=EUR')) if (r.rate > 0) { eur[r.quote] = r.rate; if (!date || r.date > date) date = r.date; }
+    if (!eur.CZK) throw new Error('no rates');
+  } catch {
+    try {
+      const j = await getJson('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json');
+      for (const k in j.eur) if (j.eur[k] > 0) eur[k.toUpperCase()] = j.eur[k];
+      date = j.date;
+      if (!eur.CZK) throw new Error('no rates');
+    } catch { return false; }
+  }
+  for (const k in eur) if (real && !real.includes(k)) delete eur[k];
+  S.rates = { eur, date, got: Date.now() };
+  store.save(); paint();
+  return true;
+}
+
+function paint() {
+  const r = rate(), own = S.from !== S.to && ownRate(S.from, S.to);
+  $('pairT').textContent = S.from + ' → ' + S.to;
+  const from = own ? 'my own rate' : S.rates ? 'rate from ' + day(S.rates.date) : '';
+  const fee = S.fee ? ', +' + plain(S.fee) + '% fee' : '';
+  $('pairR').textContent = r ? '1 ' + S.from + ' = ' + plain(r) + ' ' + S.to + ', ' + from + fee : 'No rate yet. Tap to set one.';
+  $('nowR').textContent = r ? '1 ' + S.from + ' = ' + plain(r) + ' ' + S.to : 'No rate for this pair yet';
+  $('nowS').textContent = !r ? 'Go online once, or type your own rate below.' : own ? 'My own rate' + (auto(S.from, S.to) ? '. The automatic one is ' + plain(auto(S.from, S.to)) + '.' : '') : 'Automatic, from ' + day(S.rates.date);
+  const codes = [...new Set([...FIRST, ...Object.keys(S.rates ? S.rates.eur : {}).sort(), S.from, S.to])];
+  for (const id of ['from', 'to']) {
+    const s = $(id);
+    if (s.options.length !== codes.length) s.replaceChildren(...codes.map(c => new Option(c + ' – ' + nameOf(c), c)));
+    s.value = S[id];
+  }
+  $('ownA').textContent = '1 ' + S.from + ' ='; $('ownB').textContent = S.to;
+  $('ownDel').hidden = !own;
+  $('list').replaceChildren(...Object.entries(S.own).map(([k, v]) => {
+    const li = document.createElement('li'), t = document.createElement('span'), x = document.createElement('button'), [a, b] = k.split('>');
+    t.textContent = '1 ' + a + ' = ' + plain(v) + ' ' + b;
+    x.type = 'button'; x.className = 'soft'; x.textContent = 'Remove';
+    x.onclick = () => { delete S.own[k]; store.save(); paint(); };
+    li.append(t, x); return li;
+  }));
+  if (photo) drawTags();
+  showLive();
+}
+const opts = aimed => { const e = S.rates && S.rates.eur; return { cur: S.from, aimed, max: e && e[S.from] ? 150 * e[S.from] : Infinity }; };
+
+/* ---------- text reader ---------- */
+let worker = null, readerState = 'none', psm = null, chain = Promise.resolve();
+const LIB = '7.0.0', CDN = 'https://cdn.jsdelivr.net/npm/';
+const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
+async function controlled() {
+  if (!('serviceWorker' in navigator)) return false;
+  try { await navigator.serviceWorker.register('sw.js'); } catch { return false; }
+  if (navigator.serviceWorker.controller) return true;
+  return new Promise(ok => { navigator.serviceWorker.addEventListener('controllerchange', () => ok(true), { once: true }); setTimeout(() => ok(!!navigator.serviceWorker.controller), 6000); });
+}
+async function loadReader() {
+  if (readerState === 'ready' || readerState === 'loading') return;
+  readerState = 'loading'; showLive();
+  const here = new URL('ocr/', location.href).href;
+  const local = { workerPath: here + 'worker.min.js', corePath: here + 'core', langPath: here + 'lang', workerBlobURL: false };
+  const remote = { workerPath: CDN + 'tesseract.js@' + LIB + '/dist/worker.min.js', corePath: CDN + 'tesseract.js-core@' + LIB, langPath: CDN + '@tesseract.js-data/eng@1.0.0/4.0.0_best_int' };
+  const make = async (main, paths) => {
+    if (!self.Tesseract) await script(main);
+    let fail; const bad = new Promise((_, no) => fail = no);
+    return Promise.race([Tesseract.createWorker('eng', 1, { ...paths, errorHandler: e => fail(e) }), bad]);
+  };
+  try {
+    const sw = await controlled();
+    try { if (!sw) throw 0; worker = await make(here + 'tesseract.min.js', local); }
+    catch { worker = await make(CDN + 'tesseract.js@' + LIB + '/dist/tesseract.min.js', remote); }
+    readerState = 'ready'; psm = null;
+    try { navigator.storage.persist(); } catch {}
+  } catch (e) { console.warn('reader', e); readerState = 'failed'; }
+  showLive(); offlineNote();
+}
+async function offlineNote() {
+  let ok = false;
+  try { const c = await caches.open('cenovka-ocr-' + LIB), k = (await c.keys()).map(r => r.url); ok = [/tesseract\.min/, /worker\.min/, /core\/.+wasm/, /traineddata/].every(p => k.some(u => p.test(u))); } catch {}
+  $('off').textContent = ok && rate() ? 'Ready. The app, the text reader and the last rates are saved on this phone.'
+    : ok ? 'The text reader is saved, but there is no rate for this pair yet.'
+    : 'Not ready yet. Open the app online and convert one price first.';
+}
+function readWords(canvas, mode) {
+  const job = async () => {
+    if (psm !== mode) { await worker.setParameters({ tessedit_pageseg_mode: mode, user_defined_dpi: '200' }); psm = mode; }
+    const { data } = await worker.recognize(canvas, {}, { blocks: true, text: false });
+    const out = [];
+    for (const b of data.blocks || []) for (const p of b.paragraphs) for (const l of p.lines) for (const w of l.words)
+      if (w.confidence > 20) out.push({ t: w.text, c: w.confidence, ...w.bbox });
+    return out;
+  };
+  return (chain = chain.catch(() => {}).then(job));
+}
+
+// reads the words, and when the text is tilted straightens the picture and reads again
+async function readLevel(canvas, start = 0) {
+  const turn = async s => {
+    if (!s) return readWords(canvas, '11');
+    const c = document.createElement('canvas'), g = c.getContext('2d'), W = c.width = canvas.width, H = c.height = canvas.height, a = Math.atan(s), co = Math.cos(a), si = Math.sin(a);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.translate(W / 2, H / 2); g.rotate(-a); g.drawImage(canvas, -W / 2, -H / 2);
+    return (await readWords(c, '11')).map(w => {
+      const x = (w.x0 + w.x1) / 2 - W / 2, y = (w.y0 + w.y1) / 2 - H / 2, cx = x * co - y * si + W / 2, cy = x * si + y * co + H / 2, hw = (w.x1 - w.x0) / 2, hh = (w.y1 - w.y0) / 2;
+      return { ...w, x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh };
+    });
+  };
+  let words = await turn(start), s = words.length > 4 ? tiltOf(words) : 0;
+  if (words.length > 4 && Math.abs(s - start) > .018) words = await turn(s);
+  return { words, tilt: Math.abs(s) > .012 ? s : 0 };
+}
+
+// grey, light text on dark turned round, shadows evened out, contrast stretched
+function prepare(src, sx, sy, sw, sh, w) {
+  const k = w / sw, c = document.createElement('canvas'), W = c.width = Math.round(w), H = c.height = Math.round(sh * k);
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(src, sx, sy, sw, sh, 0, 0, W, H);
+  const im = g.getImageData(0, 0, W, H), d = im.data, n = W * H, v = new Float32Array(n);
+  for (let i = 0; i < n; i++) v[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11;
+  const spread = f => { const h = new Uint32Array(256); for (let i = 0; i < n; i++) h[Math.max(0, Math.min(255, v[i] | 0))]++; return f.map(q => { let s = 0; for (let i = 0; i < 256; i++) if ((s += h[i]) >= n * q) return i; return 255; }); };
+  const [l0, mid, h0] = spread([.02, .5, .98]);
+  if (mid < (l0 + h0) / 2) for (let i = 0; i < n; i++) v[i] = 255 - v[i];
+  // paper brightness: average of the brighter half of each block, smoothed between blocks
+  const B = Math.max(24, Math.round(Math.min(W, H) / 12)), bw = Math.ceil(W / B), bh = Math.ceil(H / B), bg = new Float32Array(bw * bh);
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+    const x1 = Math.min(W, x * B + B), y1 = Math.min(H, y * B + B);
+    let s = 0, m = 0, t = 0, u = 0;
+    for (let j = y * B; j < y1; j += 2) for (let i = x * B; i < x1; i += 2) { s += v[j * W + i]; m++; }
+    s /= m;
+    for (let j = y * B; j < y1; j += 2) for (let i = x * B; i < x1; i += 2) if (v[j * W + i] >= s) { t += v[j * W + i]; u++; }
+    bg[y * bw + x] = Math.max(20, u ? t / u : s);
+  }
+  for (let y = 0; y < H; y++) {
+    const fy = Math.max(0, Math.min(bh - 1, y / B - .5)), y0 = fy | 0, y1 = Math.min(bh - 1, y0 + 1), ty = fy - y0;
+    for (let x = 0; x < W; x++) {
+      const fx = Math.max(0, Math.min(bw - 1, x / B - .5)), x0 = fx | 0, x1 = Math.min(bw - 1, x0 + 1), tx = fx - x0;
+      const p = (bg[y0 * bw + x0] * (1 - tx) + bg[y0 * bw + x1] * tx) * (1 - ty) + (bg[y1 * bw + x0] * (1 - tx) + bg[y1 * bw + x1] * tx) * ty;
+      v[y * W + x] = v[y * W + x] / p * 235;
+    }
+  }
+  const [lo, hi] = spread([.005, .6]), f = 255 / Math.max(40, hi - lo);
+  for (let i = 0; i < n; i++) { const q = Math.max(0, Math.min(255, (v[i] - lo) * f)); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = q; d[i * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  return c;
+}
+
+/* ---------- live camera ---------- */
+const video = $('video');
+let stream = null, running = false, photo = null, seen = [], thumb = null, tilt = 0;
+function frameBox() {
+  const f = $('frame').getBoundingClientRect(), W = innerWidth, H = innerHeight, k = Math.max(W / video.videoWidth, H / video.videoHeight);
+  const L = (W - video.videoWidth * k) / 2, T = (H - video.videoHeight * k) / 2, px = f.width * .22, py = f.height * .3;
+  const left = Math.max(L, f.left - px), top = Math.max(T, f.top - py), right = Math.min(L + video.videoWidth * k, f.right + px), bottom = Math.min(T + video.videoHeight * k, f.bottom + py);
+  return { f, left, top, wide: right - left, sx: (left - L) / k, sy: (top - T) / k, sw: (right - left) / k, sh: (bottom - top) / k };
+}
+async function startCamera() {
+  if (stream) return;
+  try {
+    if (!navigator.mediaDevices) throw Object.assign(new Error(), { name: 'NoCamera' });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+  } catch (e) {
+    $('start').hidden = false;
+    $('why').textContent = e.name === 'NotAllowedError' ? 'The camera is blocked. Allow it when your phone asks, or in Settings under Safari, Camera. You can still use a photo.' : 'The camera did not start. You can still use a photo.';
+    return;
+  }
+  video.srcObject = stream;
+  try { await video.play(); } catch {}
+  $('start').hidden = true;
+  S.cam = 1; store.save();
+  loop();
+}
+function stopCamera() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; seen = []; thumb = null; }
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+// true when the picture in the frame has hardly changed since the last read
+function same(b) {
+  const c = document.createElement('canvas'); c.width = 48; c.height = 16;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(video, b.sx, b.sy, b.sw, b.sh, 0, 0, 48, 16);
+  const d = g.getImageData(0, 0, 48, 16).data;
+  let diff = 0;
+  if (thumb) for (let i = 0; i < d.length; i += 4) diff += Math.abs(d[i + 1] - thumb[i + 1]);
+  if (diff / 768 > 24 && seen.length) { seen = []; showLive(); }
+  const still = thumb && diff / 768 < 2.5;
+  if (!still) thumb = d;
+  return still;
+}
+async function loop() {
+  if (running) return;
+  running = true;
+  let stillReads = 0;
+  while (stream) {
+    if (photo || $('set').open || readerState !== 'ready' || !video.videoWidth) { await pause(200); continue; }
+    const b = frameBox();
+    stillReads = same(b) ? stillReads + 1 : 0;
+    if (stillReads > 2 && seen.length) { seen.forEach(p => p.last = Date.now()); await pause(150); continue; }
+    try {
+      const w = Math.min(1400, Math.max(900, b.sw)), k = b.wide / w, img = prepare(video, b.sx, b.sy, b.sw, b.sh, w);
+      const got = await readLevel(img, tilt), { found } = findPrices(got.words, opts(true));
+      tilt = got.tilt;
+      if (!photo && stream) remember(found
+        .filter(p => { const m = (p.y1 - p.y0) * .35; return p.x0 > m && p.x1 < img.width - m && p.y0 > 2 && p.y1 < img.height - 2; })
+        .map(p => ({ ...p, x0: b.left + p.x0 * k, x1: b.left + p.x1 * k, y0: b.top + p.y0 * k, y1: b.top + p.y1 * k }))
+        .filter(p => { const x = (p.x0 + p.x1) / 2, y = (p.y0 + p.y1) / 2; return p.x1 > b.f.left && p.x0 < b.f.right && x > b.f.left - 20 && x < b.f.right + 20 && y > b.f.top && y < b.f.bottom; }), b.f);
+    } catch (e) { console.warn('read', e); await pause(500); }
+    await pause(30);
+  }
+  running = false;
+}
+// a price shows at once when it was read clearly, otherwise after it was read twice
+function remember(list, f) {
+  const now = Date.now();
+  for (const p of list) {
+    const old = seen.find(q => q.value === p.value && Math.abs(q.y0 - p.y0) < 60 && Math.abs(q.x0 - p.x0) < 120);
+    if (old) Object.assign(old, p, { last: now, hits: old.hits + 1 });
+    else {
+      seen = seen.filter(q => !(q.x0 < p.x1 && q.x1 > p.x0 && q.y0 < p.y1 && q.y1 > p.y0));
+      seen.push({ ...p, last: now, hits: p.c > 75 ? 2 : 1 });
+    }
+  }
+  seen = seen.filter(q => now - q.last < 1400);
+  const cx = (f.left + f.right) / 2, cy = (f.top + f.bottom) / 2, far = p => Math.hypot(((p.x0 + p.x1) / 2 - cx) / 3, (p.y0 + p.y1) / 2 - cy);
+  seen.sort((a, b) => far(a) - far(b));
+  showLive();
+}
+function label(p, size) {
+  const e = document.createElement('div');
+  e.className = 'lab'; e.textContent = convert(p.value); e.style.fontSize = size + 'px';
+  return e;
+}
+function showLive() {
+  const list = seen.filter(p => p.hits > 1), one = list[0], box = $('live');
+  box.replaceChildren(...list.map(p => {
+    const e = label(p, Math.min(30, Math.max(14, (p.y1 - p.y0) * 1.05)));
+    e.style.top = (p.y0 + p.y1) / 2 + 'px'; e.style.right = Math.max(4, innerWidth - p.x1 - 4) + 'px'; e.style.transform = 'translateY(-50%)';
+    return e;
+  }));
+  unstack(box);
+  $('big').textContent = one ? convert(one.value) : '';
+  $('small').textContent = one ? money(one.value, S.from)
+    : readerState === 'loading' ? 'Getting ready. The first time takes a little longer.'
+    : readerState === 'failed' ? 'The text reader could not be loaded. Go online once and reopen the app.'
+    : 'Put a price inside the frame';
+  $('snap').disabled = readerState !== 'ready';
+}
+
+function unstack(box) {
+  const l = [...box.querySelectorAll('.lab')].map(e => ({ e, r: e.getBoundingClientRect(), move: 0 })).sort((a, b) => b.r.right - a.r.right);
+  l.forEach((q, i) => l.slice(0, i).forEach(o => {
+    const near = Math.min(q.r.bottom, o.r.bottom) - Math.max(q.r.top, o.r.top) > q.r.height * .5, over = q.r.right - q.move - (o.r.left - o.move) + 3;
+    if (near && over > 0) q.move += over;
+  }));
+  l.forEach(q => { if (q.move) q.e.style.marginRight = q.move + 'px'; });
+}
+
+/* ---------- whole menu ---------- */
+let zoom = 1;
+async function openPhoto(src, w, h) {
+  const k = Math.min(1, 2200 / Math.max(w, h)), pic = $('pic');
+  pic.width = Math.round(w * k); pic.height = Math.round(h * k);
+  pic.getContext('2d').drawImage(src, 0, 0, pic.width, pic.height);
+  const mine = photo = { items: null };
+  zoom = 1; $('shot').hidden = false; $('tags').replaceChildren(); fit();
+  $('note').textContent = 'Reading the menu…';
+  loadReader();
+  while (readerState === 'loading') await pause(150);
+  if (readerState !== 'ready') { $('note').textContent = 'The text reader could not be loaded. Go online once and try again.'; return; }
+  const up = Math.max(1, Math.min(2, 1600 / Math.min(pic.width, pic.height)));
+  try {
+    mine.words = (await readLevel(prepare(pic, 0, 0, pic.width, pic.height, pic.width * up))).words.map(v => ({ ...v, x0: v.x0 / up, x1: v.x1 / up, y0: v.y0 / up, y1: v.y1 / up }));
+  } catch (e) { console.warn(e); $('note').textContent = 'That photo could not be read. Try again closer or with more light.'; return; }
+  if (photo === mine) { mine.items = null; drawTags(); }
+}
+function drawTags() {
+  if (!photo || !photo.words) return;
+  if (!photo.items || photo.cur !== S.from) {
+    const r = findPrices(photo.words, opts(false));
+    photo.cur = S.from;
+    photo.items = [...r.found.map(p => ({ ...p, on: true })), ...r.rest.map(p => ({ ...p, on: false }))];
+  }
+  const W = $('pic').width, H = $('pic').height, k = $('sheet').clientWidth / W, n = photo.items.filter(p => p.on).length;
+  $('tags').replaceChildren(...photo.items.map(p => {
+    let e;
+    if (p.on) {
+      e = label(p, Math.max(11, Math.min(40, (p.y1 - p.y0) * k * 1.05)));
+      e.setAttribute('role', 'button');
+      e.style.top = (p.y0 + p.y1) / 2 / H * 100 + '%'; e.style.right = (1 - p.x1 / W) * 100 + '%'; e.style.transform = 'translateY(-50%)';
+    } else {
+      e = document.createElement('button'); e.className = 'num'; e.setAttribute('aria-label', 'Convert ' + p.text);
+      const s = 3 / k;
+      Object.assign(e.style, { left: (p.x0 - s) / W * 100 + '%', top: (p.y0 - s) / H * 100 + '%', width: (p.x1 - p.x0 + 2 * s) / W * 100 + '%', height: (p.y1 - p.y0 + 2 * s) / H * 100 + '%' });
+    }
+    e.onclick = () => { p.on = !p.on; drawTags(); };
+    return e;
+  }));
+  unstack($('tags'));
+  $('note').textContent = n ? n + (n === 1 ? ' price' : ' prices') + ' converted to ' + S.to + '. Tap a dashed number to convert it, or a yellow one to undo.'
+    : photo.items.length ? 'No clear prices found. Tap a dashed number to convert it.' : 'No numbers found. Try closer, straighter or with more light.';
+}
+function fit() {
+  const r = $('roll'), s = $('sheet'), px = r.scrollWidth ? (r.scrollLeft + r.clientWidth / 2) / r.scrollWidth : .5, py = r.scrollHeight ? (r.scrollTop + r.clientHeight / 2) / r.scrollHeight : .5;
+  const on = photo && photo.items ? photo.items.filter(p => p.on) : [], aim = zoom === 2 && on.length ? on.reduce((t, p) => t + p.x1, 0) / on.length / $('pic').width : px;
+  s.style.width = zoom * 100 + '%';
+  r.scrollLeft = aim * r.scrollWidth - r.clientWidth / 2; r.scrollTop = zoom === 1 ? 0 : py * r.scrollHeight - r.clientHeight / 2;
+  $('zoom').textContent = zoom < 3 ? 'Zoom in' : 'Zoom out';
+  drawTags();
+}
+function closePhoto() { photo = null; $('shot').hidden = true; seen = []; thumb = null; showLive(); if (S.cam && !stream) startCamera(); }
+
+/* ---------- buttons ---------- */
+$('go').onclick = () => { loadReader(); startCamera(); };
+$('go2').onclick = $('pick').onclick = () => $('file').click();
+$('snap').onclick = () => video.videoWidth && openPhoto(video, video.videoWidth, video.videoHeight);
+$('back').onclick = closePhoto;
+$('zoom').onclick = () => { zoom = zoom < 3 ? zoom + 1 : 1; fit(); };
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => { openPhoto(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(u); };
+  img.onerror = () => { $('why').textContent = 'That picture could not be opened.'; URL.revokeObjectURL(u); };
+  img.src = u;
+};
+const openSet = () => { $('own').value = S.own[S.from + '>' + S.to] || ''; $('fee').value = S.fee; $('ownMsg').textContent = 'Your own rate is used until you remove it, online and offline.'; paint(); offlineNote(); $('set').showModal(); };
+$('gear').onclick = $('gear2').onclick = $('pair').onclick = openSet;
+const pick = () => { store.save(); $('own').value = S.own[S.from + '>' + S.to] || ''; seen = []; thumb = null; paint(); offlineNote(); };
+$('from').onchange = e => { S.from = e.target.value; pick(); };
+$('to').onchange = e => { S.to = e.target.value; pick(); };
+$('swap').onclick = () => { [S.from, S.to] = [S.to, S.from]; pick(); };
+$('upd').onclick = async () => { $('upd').textContent = 'Updating…'; const ok = await updateRates(true); $('upd').textContent = ok ? 'Updated' : 'No connection, kept the old rates'; setTimeout(() => $('upd').textContent = 'Update rates now', 2500); };
+$('ownSave').onclick = () => {
+  const v = toNum($('own').value);
+  if (!(v > 0)) { $('ownMsg').textContent = 'Type a number above zero, for example 5,52.'; return; }
+  delete S.own[S.to + '>' + S.from]; S.own[S.from + '>' + S.to] = v;
+  $('ownMsg').textContent = 'Saved. This pair now uses your rate.'; store.save(); paint();
+};
+$('ownDel').onclick = () => { delete S.own[S.from + '>' + S.to]; delete S.own[S.to + '>' + S.from]; $('own').value = ''; $('ownMsg').textContent = 'Back to the automatic rate.'; store.save(); paint(); };
+$('fee').oninput = e => { const v = toNum(e.target.value || 0); if (v >= 0 && v < 100) { S.fee = v; store.save(); paint(); } };
+$('set').querySelector('form').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.id === 'own' ? $('ownSave').click() : e.target.blur(); } });
+addEventListener('online', () => { updateRates(); if (readerState === 'failed') loadReader(); });
+addEventListener('resize', () => { seen = []; photo ? fit() : showLive(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopCamera();
+  else { updateRates(); if (S.cam && !photo) startCamera(); }
+});
+
+paint();
+updateRates();
+loadReader();
+if (S.cam) startCamera();
+</script>
+</body>
+</html>
